@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نتائج قسم الاقتصاد - جامعة مصراتة</title>
+
+  <!-- خط عربي من Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+      text-align: center;
+      padding: 20px;
+      color: #333;
+    }
+    h1 {
+      color: #0d6efd;
+      margin-bottom: 5px;
+    }
+    h2 {
+      color: #495057;
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 80%;
+      max-width: 300px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #0d6efd;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background-color: #0b5ed7;
+    }
+    table {
+      width: 100%;
+      max-width: 600px;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #dee2e6;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+    th {
+      background-color: #f1f3f5;
+    }
+    .pass {
+      color: green;
+      font-weight: bold;
+    }
+    .fail {
+      color: red;
+      font-weight: bold;
+    }
+    .summary {
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 20px;
+      background: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .error {
+      color: red;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📊 جامعة مصراتة</h1>
+  <h2>قسم الاقتصاد - عرض النتائج</h2>
+  <p>يرجى إدخال رقم القيد لعرض النتيجة:</p>
+
+  <input type="text" id="studentId" placeholder="ادخل رقم القيد هنا" />
+  <br>
+  <button onclick="checkResult()">عرض النتيجة</button>
+
+  <div id="resultBox"></div>
+
+  <script>
+    const results = {
+      "19201016": {
+        semester: "الفصل الثاني 2025",
+        subjects: [
+          { name: "الاقتصاد الكلي", work: 5, final: 90 },
+          { name: "محاسبة 1", work: 3, final: 90 },
+          { name: "إدارة الأعمال", work: 40, final: 40 },
+          { name: "الإحصاء", work: 20, final: 60 },
+          { name: "المالية العامة", work: 30, final: 33 },
+          { name: "التسويق", work: 20, final: 41 },
+          { name: "قانون الأعمال", work: 18, final: 39 }
+        ]
+      },
+      "2": {
+        semester: "الفصل الثاني 2025",
+        subjects: [
+          { name: "الاقتصاد الجزئي", work: 19, final: 46 },
+          { name: "محاسبة 2", work: 18, final: 41 },
+          { name: "رياضيات اقتصادية", work: 16, final: 39 },
+          { name: "إدارة الموارد البشرية", work: 20, final: 42 },
+          { name: "التخطيط", work: 17, final: 40 },
+          { name: "التجارة الدولية", work: 18, final: 44 },
+          { name: "الضرائب", work: 19, final: 38 }
+        ]
+      }
+    };
+
+    function checkResult() {
+      const id = document.getElementById("studentId").value.trim();
+      const box = document.getElementById("resultBox");
+      box.innerHTML = "";
+
+      if (!results[id]) {
+        box.innerHTML = "<p class='error'>❌ لم يتم العثور على نتيجة لهذا الرقم.</p>";
+        return;
+      }
+
+      const data = results[id];
+      let total = 0;
+      let table = `
+        <h3>${data.semester}</h3>
+        <table>
+          <tr>
+            <th>المادة</th>
+            <th>أعمال السنة</th>
+            <th>النهائي</th>
+            <th>المجموع</th>
+            <th>الحالة</th>
+          </tr>
+      `;
+
+      data.subjects.forEach(subject => {
+        const sum = subject.work + subject.final;
+        total += sum;
+        const status = sum >= 50 ? "<span class='pass'>✔ ناجح</span>" : "<span class='fail'>✘ راسب</span>";
+        table += `
+          <tr>
+            <td>${subject.name}</td>
+            <td>${subject.work}</td>
+            <td>${subject.final}</td>
+            <td>${sum}</td>
+            <td>${status}</td>
+          </tr>
+        `;
+      });
+
+      const subjectCount = data.subjects.length;
+      const maxTotal = subjectCount * 100;
+      const percentage = ((total / maxTotal) * 100).toFixed(2);
+
+      table += `</table>
+        <div class="summary">
+          📚 عدد المواد: ${subjectCount} <br>
+          🏆 المجموع الكلي: ${total} من ${maxTotal} <br>
+          📈 النسبة المئوية: ${percentage}%
+        </div>
+      `;
+
+      box.innerHTML = table;
+    }
+  </script>
+
+</body>
+</html>
